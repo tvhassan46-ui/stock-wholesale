@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="بسكويت">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#3A2F32"/><stop offset="1" stop-color="#14261d"/></radialGradient>
+    <linearGradient id="pk1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DC2626"/><stop offset="1" stop-color="#7F1D1D"/></linearGradient>
+    <linearGradient id="pk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eab308"/><stop offset="1" stop-color="#4d7c0f"/></linearGradient>
+    <linearGradient id="ck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C48B"/><stop offset="1" stop-color="#B98A4B"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <ellipse cx="200" cy="338" rx="126" ry="16" fill="#0c1611" opacity=".7"/>
+  <g transform="rotate(-10 150 220)">
+    <rect x="70" y="120" width="112" height="190" rx="14" fill="url(#pk1)"/>
+    <rect x="84" y="150" width="84" height="86" rx="8" fill="#FEE2E2" opacity=".9"/>
+    <circle cx="126" cy="193" r="26" fill="url(#ck)"/>
+    <circle cx="118" cy="185" r="3" fill="#7C5A2A"/><circle cx="134" cy="189" r="3" fill="#7C5A2A"/><circle cx="126" cy="203" r="3" fill="#7C5A2A"/>
+  </g>
+  <g transform="rotate(9 258 230)">
+    <rect x="204" y="136" width="108" height="182" rx="14" fill="url(#pk2)"/>
+    <rect x="218" y="166" width="80" height="80" rx="8" fill="#FEF3C7" opacity=".92"/>
+    <circle cx="258" cy="206" r="24" fill="url(#ck)"/>
+    <circle cx="250" cy="199" r="3" fill="#7C5A2A"/><circle cx="266" cy="203" r="3" fill="#7C5A2A"/>
+  </g>
+  <g transform="translate(150 296)">
+    <circle cx="0" cy="0" r="26" fill="url(#ck)"/>
+    <circle cx="-8" cy="-6" r="3" fill="#7C5A2A"/><circle cx="7" cy="-2" r="3" fill="#7C5A2A"/><circle cx="0" cy="9" r="3" fill="#7C5A2A"/>
+  </g>
+</svg>

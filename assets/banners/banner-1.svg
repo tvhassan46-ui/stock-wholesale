@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="عرض خاص">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".55" stop-color="#65a30d"/><stop offset="1" stop-color="#0b1410"/></linearGradient>
+    <radialGradient id="glow" cx="72%" cy="30%" r="55%"><stop offset="0" stop-color="#FDE68A" stop-opacity=".5"/><stop offset="1" stop-color="#FDE68A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="900" height="420" rx="28" fill="url(#bg)"/>
+  <rect width="900" height="420" rx="28" fill="url(#glow)"/>
+  <circle cx="742" cy="210" r="132" fill="#fff" opacity=".06"/>
+  <circle cx="742" cy="210" r="96" fill="#fff" opacity=".07"/>
+  <g font-family="Cairo, Tahoma, sans-serif" text-anchor="end">
+    <text x="596" y="150" fill="#ecfccb" font-size="30">عرض الأسبوع</text>
+    <text x="596" y="228" fill="#fff" font-size="62" font-weight="700">روميز 1%</text>
+    <text x="596" y="288" fill="#d9f99d" font-size="34">على كل طلبية</text>
+    <text x="596" y="340" fill="#d9f99d" font-size="25">توصيل مجاني فوق 1500 د.م.</text>
+  </g>
+  <g transform="translate(650 120) rotate(-10)">
+    <rect x="0" y="30" width="120" height="190" rx="26" fill="#eab308"/>
+    <rect x="0" y="30" width="120" height="34" rx="20" fill="#FBBF24"/>
+    <path d="M26 100h68M26 130h48" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+    <rect x="26" y="160" width="68" height="34" rx="8" fill="#4d7c0f" opacity=".55"/>
+  </g>
+</svg>

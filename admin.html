@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a120e" />
+    <meta name="robots" content="noindex" />
+    <title>stock · لوحة التحكم</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body class="admin">
+    <!-- LOGIN -->
+    <div id="loginView" class="login-wrap">
+      <form class="login-card" id="loginForm" novalidate>
+        <div class="login-brand">
+          <img src="/assets/logo.svg" alt="stock" />
+          <div>
+            <h1>stock</h1>
+            <p>لوحة التحكم</p>
+          </div>
+        </div>
+        <h2 style="font-size:16px;margin-bottom:4px">الدخول للوحة التحكم</h2>
+        <p class="muted" style="font-size:12px;margin-bottom:16px">هاد الصفحة خاصة بالإدارة فقط.</p>
+        <div class="stack">
+          <div class="field">
+            <label for="loginEmail">البريد الإلكتروني</label>
+            <input class="input" id="loginEmail" type="email" autocomplete="username" dir="ltr" placeholder="admin@stock.ma" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">كلمة المرور</label>
+            <input class="input" id="loginPassword" type="password" autocomplete="current-password" dir="ltr" required />
+          </div>
+          <div class="login-error" id="loginError" role="alert"></div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginBtn">دخول</button>
+        </div>
+        <div class="login-hint hidden" id="demoHint">
+          وضع تجريبي: <b>admin@stock.ma</b> / <b>admin123</b>
+        </div>
+        <p style="text-align:center;margin-top:14px;font-size:11.5px"><a href="/index.html" style="color:#bef264">← رجع للمتجر</a></p>
+      </form>
+    </div>
+
+    <!-- APP -->
+    <div class="admin-shell hidden" id="adminApp">
+      <div class="sb-backdrop hidden" id="sbBackdrop"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="التنقل">
+        <div class="sb-brand">
+          <img src="/assets/logo.svg" alt="stock" />
+          <div>
+            <h1 id="sbStore">stock</h1>
+            <p>لوحة التحكم</p>
+          </div>
+        </div>
+        <div class="sb-label">اللوحة</div>
+        <button class="sb-link active" data-page="dashboard"><i data-icon="chart"></i><span>لوحة القيادة</span></button>
+        <button class="sb-link" data-page="orders"><i data-icon="orders"></i><span>الطلبيات</span><span class="pill hidden" id="sbOrdersPill">0</span></button>
+        <button class="sb-link" data-page="products"><i data-icon="box"></i><span>المنتجات</span></button>
+        <button class="sb-link" data-page="inventory"><i data-icon="filter"></i><span>المخزون</span></button>
+        <button class="sb-link" data-page="customers" data-admin-only><i data-icon="users"></i><span>العملاء</span></button>
+        <button class="sb-link" data-page="invoices" data-admin-only><i data-icon="invoice"></i><span>الفواتير</span></button>
+        <button class="sb-link" data-page="analytics" data-admin-only><i data-icon="chart"></i><span>التحليلات والتقارير</span></button>
+        <div class="sb-label">الإدارة</div>
+        <button class="sb-link" data-page="settings" data-admin-only><i data-icon="settings"></i><span>الإعدادات</span></button>
+        <a class="sb-link" href="/index.html"><i data-icon="store"></i><span>المتجر</span></a>
+        <div class="sb-foot">
+          <div class="sb-user">
+            <span class="av" id="userAv">A</span>
+            <div style="min-width:0">
+              <div id="userEmail" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis">—</div>
+              <small id="userRole">—</small>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn"><i data-icon="logout" data-icon-class="ico-sm"></i> خروج</button>
+        </div>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <button class="icon-btn" id="menuBtn" aria-label="القائمة" style="display:none"><i data-icon="menu"></i></button>
+          <div>
+            <h2 id="pageTitle">لوحة القيادة</h2>
+            <div class="sub" id="pageSub">—</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="icon-btn" id="notifBtn" aria-label="تنبيهات" title="الطلبيات الجديدة"><i data-icon="bell"></i></button>
+          <a class="icon-btn" href="/index.html" aria-label="المتجر" title="المتجر"><i data-icon="store"></i></a>
+        </header>
+        <main class="admin-content" id="page" tabindex="-1"></main>
+      </div>
+
+      <nav class="admin-nav" aria-label="التنقل">
+        <button data-page="dashboard" class="active"><i data-icon="chart"></i><span>القيادة</span></button>
+        <button data-page="orders"><i data-icon="orders"></i><span>الطلبيات</span></button>
+        <button data-page="products"><i data-icon="box"></i><span>المنتجات</span></button>
+        <button data-page="inventory"><i data-icon="filter"></i><span>المخزون</span></button>
+        <button data-page="customers" data-admin-only><i data-icon="users"></i><span>العملاء</span></button>
+        <button data-page="invoices" data-admin-only><i data-icon="invoice"></i><span>الفواتير</span></button>
+        <button data-page="analytics" data-admin-only><i data-icon="chart"></i><span>التحليلات</span></button>
+      </nav>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="حلويات">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#40273F"/><stop offset="1" stop-color="#14261d"/></radialGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DB2777"/><stop offset="1" stop-color="#831843"/></linearGradient>
+    <linearGradient id="choc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#431407"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <ellipse cx="200" cy="338" rx="126" ry="16" fill="#0c1611" opacity=".7"/>
+  <path d="M66 108h140l-10 198a16 16 0 0 1-16 15H92a16 16 0 0 1-16-15z" fill="url(#bag)"/>
+  <path d="M66 108h140l-3 46H69z" fill="#FBCFE8" opacity=".9"/>
+  <circle cx="112" cy="212" r="22" fill="#FDE68A"/>
+  <circle cx="168" cy="238" r="18" fill="#FCA5A5"/>
+  <rect x="96" y="268" width="58" height="10" rx="5" fill="#FDF2F8" opacity=".7"/>
+  <g transform="rotate(-8 300 232)">
+    <rect x="230" y="148" width="112" height="168" rx="12" fill="url(#choc)"/>
+    <rect x="244" y="176" width="84" height="98" rx="8" fill="#4d7c0f" opacity=".55"/>
+    <path d="M244 196h84M244 226h84M244 256h84M272 176v98" stroke="#14532d" stroke-width="4"/>
+  </g>
+  <g transform="translate(292 296)">
+    <circle cx="0" cy="0" r="20" fill="#F472B6"/>
+    <circle cx="0" cy="0" r="10" fill="#FDF2F8" opacity=".8"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="عرض الجملة">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2C24"/><stop offset=".6" stop-color="#15803D"/><stop offset="1" stop-color="#0b1410"/></linearGradient>
+    <radialGradient id="glow2" cx="72%" cy="35%" r="55%"><stop offset="0" stop-color="#4ADE80" stop-opacity=".45"/><stop offset="1" stop-color="#4ADE80" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="900" height="420" rx="28" fill="url(#bg2)"/>
+  <rect width="900" height="420" rx="28" fill="url(#glow2)"/>
+  <g font-family="Cairo, Tahoma, sans-serif" text-anchor="end">
+    <text x="566" y="168" fill="#BBF7D0" font-size="30">أسعار الجملة</text>
+    <text x="566" y="246" fill="#fff" font-size="52" font-weight="700">باكية كاملة، ربح أكبر</text>
+    <text x="566" y="304" fill="#A7F3D0" font-size="28">أكثر من 500 منتج في التطبيق</text>
+  </g>
+  <g transform="translate(650 116)">
+    <rect x="0" y="66" width="164" height="180" rx="18" fill="#065F46"/>
+    <rect x="0" y="66" width="164" height="34" rx="14" fill="#047857"/>
+    <path d="M22 136h120M22 168h84" stroke="#A7F3D0" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+    <rect x="22" y="196" width="120" height="28" rx="8" fill="#10B981" opacity=".6"/>
+    <circle cx="140" cy="52" r="30" fill="#FACC15"/>
+    <path d="M140 38v28M126 52h28" stroke="#78350F" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="معلبات">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#3A2B33"/><stop offset="1" stop-color="#14261d"/></radialGradient>
+    <linearGradient id="tin1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#991B1B"/><stop offset=".5" stop-color="#DC2626"/><stop offset="1" stop-color="#7F1D1D"/></linearGradient>
+    <linearGradient id="tin2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E3A8A"/><stop offset=".5" stop-color="#3B82F6"/><stop offset="1" stop-color="#1E40AF"/></linearGradient>
+    <linearGradient id="tin3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#166534"/><stop offset=".5" stop-color="#22C55E"/><stop offset="1" stop-color="#14532D"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <ellipse cx="200" cy="338" rx="126" ry="16" fill="#0c1611" opacity=".7"/>
+  <g transform="translate(62 148)">
+    <rect x="0" y="0" width="96" height="164" rx="12" fill="url(#tin1)"/>
+    <ellipse cx="48" cy="6" rx="48" ry="12" fill="#CBD5E1"/>
+    <ellipse cx="48" cy="6" rx="34" ry="7" fill="#94A3B8"/>
+    <rect x="14" y="48" width="68" height="70" rx="8" fill="#FEE2E2" opacity=".92"/>
+    <circle cx="48" cy="80" r="20" fill="#DC2626" opacity=".7"/>
+  </g>
+  <g transform="translate(164 122)">
+    <rect x="0" y="0" width="102" height="190" rx="12" fill="url(#tin2)"/>
+    <ellipse cx="51" cy="6" rx="51" ry="13" fill="#CBD5E1"/>
+    <ellipse cx="51" cy="6" rx="36" ry="8" fill="#94A3B8"/>
+    <rect x="14" y="52" width="74" height="80" rx="8" fill="#DBEAFE" opacity=".92"/>
+    <path d="M28 78h46M28 96h32" stroke="#1E40AF" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(274 176)">
+    <rect x="0" y="0" width="88" height="136" rx="12" fill="url(#tin3)"/>
+    <ellipse cx="44" cy="6" rx="44" ry="11" fill="#CBD5E1"/>
+    <rect x="12" y="42" width="64" height="58" rx="8" fill="#DCFCE7" opacity=".92"/>
+    <circle cx="44" cy="70" r="16" fill="#16A34A" opacity=".7"/>
+  </g>
+</svg>

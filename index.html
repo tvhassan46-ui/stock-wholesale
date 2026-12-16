@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#1e3f2d" />
+    <title>stock — الجملة أونلاين</title>
+    <meta name="description" content="stock — منصة طلب مواد غذائية ومنظفات بالجملة للحوانت والمقاهي. أثمان الجملة، باكيات كاملة وتوصيل سريع." />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="stock" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body class="store">
+    <a href="#main" class="skip-link" style="position:absolute;inset-inline-start:-9999px;top:8px;padding:10px;background:#1e3f2d;color:#fff;z-index:999;border-radius:8px">تخطى إلى المحتوى</a>
+
+    <div id="demoBanner" class="hidden" style="background:rgba(30,63,45,.08);border-bottom:1px solid rgba(30,63,45,.18);color:#1e3f2d;font-size:11.5px;padding:6px 16px;text-align:center"></div>
+
+    <div class="app">
+      <!-- Announcement bar -->
+      <div class="announce">
+        <div class="announce-inner">
+          <div class="a-left">
+            <i data-icon="truck" class="ico"></i>
+            <span id="promoText">روميز 1%</span>
+          </div>
+          <div class="a-right">
+            <a href="tel:" id="headerPhoneLink" class="header-phone" style="display:inline-flex">
+              <i data-icon="phone" class="ico"></i>
+              <span id="headerPhone">—</span>
+            </a>
+            <span class="sep"></span>
+            <a href="/admin.html">لوحة التحكم</a>
+          </div>
+        </div>
+      </div>
+
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <img src="/assets/logo.svg" alt="stock" width="42" height="42" />
+            <div class="brand-text">
+              <strong id="storeName">stock</strong>
+              <span>WHOLESALE</span>
+            </div>
+          </div>
+
+          <nav class="main-nav" aria-label="التنقل الرئيسي">
+            <button class="nav-link active" data-tab="home" type="button">الرئيسية</button>
+            <button class="nav-link" data-tab="offers" type="button">العروض</button>
+            <button class="nav-link" data-tab="cart" type="button">السلة</button>
+            <button class="nav-link" data-tab="orders" type="button">طلباتي</button>
+            <button class="nav-link" data-tab="shop" type="button">المحل</button>
+          </nav>
+
+          <div class="topbar-actions">
+            <button class="icon-btn lang-btn" id="langBtn" aria-label="اللغة">FR</button>
+            <button class="icon-btn cart-btn" id="cartBtn" aria-label="السلة">
+              <i data-icon="cart" data-icon-class="ico-lg"></i>
+              <span class="count hidden" id="cartCount">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="searchbar">
+          <div class="search-field">
+            <i data-icon="search" data-icon-class="ico-sm"></i>
+            <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="قلب على منتج، ماركة أو باركود…" aria-label="البحث" />
+            <button class="clear-search hidden" id="clearSearch" aria-label="مسح البحث"><i data-icon="close" data-icon-class="ico-sm"></i></button>
+          </div>
+          <button class="icon-btn search-tool" id="voiceBtn" aria-label="البحث بالصوت" title="البحث بالصوت"><i data-icon="mic"></i></button>
+          <button class="icon-btn search-tool" id="scanBtn" aria-label="مسح الباركود أو رمز QR بالكاميرا" title="مسح الباركود أو رمز QR"><i data-icon="qr"></i></button>
+        </div>
+      </header>
+
+      <main id="main">
+        <!-- HOME -->
+        <section class="view" id="view-home">
+          <!-- Hero -->
+          <div class="hero-editorial">
+            <div class="hero-copy">
+              <span class="eyebrow">جملة · توصيل سريع</span>
+              <h1>مواد غذائية ومنظفات <em>بالجملة</em> لحوانتك</h1>
+              <p>أثمان الجملة، باكيات كاملة وتوصيل سريع للحوانت والمقاهي. اطلب بسهولة، نؤكد ونرسل في نفس اليوم.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-goto="offers">عرض العروض</button>
+                <button class="btn btn-ghost" data-goto="home" id="heroShopBtn">تصفح المنتجات</button>
+              </div>
+              <ul class="hero-facts">
+                <li><i data-icon="truck" class="ico"></i><span>توصيل مجاني من <b class="num" id="heroFree">—</b> د.م.</span></li>
+                <li><i data-icon="shield" class="ico"></i><span>أثمان جملة على باكيات كاملة</span></li>
+                <li><i data-icon="check" class="ico"></i><span>تأكيد الطلبية في أقل من ساعة</span></li>
+              </ul>
+            </div>
+            <div class="hero-media">
+              <img src="/assets/products/hero-wholesale.jpg" alt="مستودع جملة — باكيات مواد غذائية" loading="eager" />
+              <div class="hero-card">
+                <div class="hc-text">
+                  <span>العرض اليوم</span>
+                  <b id="heroPromo">روميز 1%</b>
+                </div>
+                <button class="btn btn-primary" data-goto="offers">تسوق</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ticker" id="quickStats"></div>
+
+          <!-- Categories -->
+          <div class="band">
+            <div class="band-head">
+              <div>
+                <h2 id="catTitle">الأقسام</h2>
+                <div class="sub">تصفح حسب الفئة</div>
+              </div>
+              <button class="link hidden" id="clearCat"><span id="clearCatText">الكل</span> <i data-icon="close" data-icon-class="ico-sm"></i></button>
+            </div>
+            <div class="cats" id="cats" role="tablist" aria-label="الأقسام"></div>
+          </div>
+
+          <!-- Brands -->
+          <div class="brands-band">
+            <div class="band-head" style="margin-bottom:10px">
+              <div>
+                <h2 id="brandsTitle">ماركات كتوجد عندنا</h2>
+              </div>
+            </div>
+            <div class="brand-strip" id="brandStrip" aria-label="الماركات"></div>
+          </div>
+
+          <!-- Featured -->
+          <div class="band">
+            <div class="band-head">
+              <div>
+                <h2>الأكثر طلبا</h2>
+                <div class="sub">المنتجات اللي كيطلبونها الحوانت بكثرة</div>
+              </div>
+              <button class="link" data-goto="home" id="viewAllFeatured">عرض الكل</button>
+            </div>
+            <div class="featured-grid" id="featuredGrid"></div>
+          </div>
+
+          <!-- Promo band -->
+          <div class="promo-band" id="promoBand">
+            <div class="promo-copy">
+              <span class="eyebrow">عرض خاص</span>
+              <h2>باكيات كاملة بروميز خاص</h2>
+              <p>اطلب باكيات كاملة واحصل على روميز إضافي. التوصيل مجاني من <b class="num" id="promoFree">—</b> د.م.</p>
+              <button class="btn btn-green" data-goto="offers">عرض العروض</button>
+            </div>
+            <div class="promo-media">
+              <img src="/assets/products/cola-pack.jpg" alt="باكيات مشروبات بالجملة" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- New arrivals -->
+          <div class="band">
+            <div class="band-head">
+              <div>
+                <h2>وصل حديثا</h2>
+                <div class="sub">منتجات جديدة في الكتالوج</div>
+              </div>
+            </div>
+            <div class="new-grid" id="newGrid"></div>
+          </div>
+
+          <!-- Catalog -->
+          <div class="band">
+            <div class="section-head">
+              <h2 id="homeProductsTitle">المنتجات</h2>
+              <span class="muted" id="homeCount" style="font-size:12px"></span>
+            </div>
+            <div class="filters" id="filters"></div>
+            <div class="grid" id="grid"></div>
+            <div id="gridEmpty"></div>
+          </div>
+
+          <!-- Trust -->
+          <div class="trust-grid">
+            <div class="trust-item">
+              <i data-icon="truck" class="ico"></i>
+              <b>توصيل سريع</b>
+              <span>توصيل في 24–48 ساعة داخل المدينة. توصيل مجاني من <span id="trustFree">—</span> د.م.</span>
+            </div>
+            <div class="trust-item">
+              <i data-icon="shield" class="ico"></i>
+              <b>أثمان جملة</b>
+              <span>أفضل الأثمان على الباكيات الكاملة. روميز على الطلبيات الكبيرة.</span>
+            </div>
+            <div class="trust-item">
+              <i data-icon="check" class="ico"></i>
+              <b>تأكيد الطلبية</b>
+              <span>نؤكد كل طلبية قبل الشحن. تتبع الطلبية فالحين.</span>
+            </div>
+          </div>
+
+          <!-- Subscribe / WhatsApp band -->
+          <div class="subscribe" style="margin-top:34px">
+            <h2>تواصل معنا عبر WhatsApp</h2>
+            <p>للاستفسارات والطلبيات الخاصة، راسلنا مباشرة. فريقنا جاهز للرد.</p>
+            <div class="actions">
+              <a class="btn btn-primary" id="waBtn" href="#" target="_blank" rel="noopener"><i data-icon="whatsapp"></i> WhatsApp</a>
+              <a class="btn btn-ghost" id="callBtn" href="#"><i data-icon="phone"></i> اتصل بنا</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- OFFERS -->
+        <section class="view hidden" id="view-offers">
+          <div class="page-title">
+            <div>
+              <h1 id="offersTitle">العروض والتخفيضات</h1>
+              <p id="offersSub">أفضل الأثمان على الباكيات الكاملة</p>
+            </div>
+            <span class="badge badge-red" id="offersCount"></span>
+          </div>
+          <div class="filters" id="offersFilters" style="padding-inline:20px"></div>
+          <div class="grid" id="offersGrid" style="padding:0 20px"></div>
+          <div id="offersEmpty" style="padding:0 20px"></div>
+        </section>
+
+        <!-- PRODUCT PAGE -->
+        <section class="view hidden" id="view-product">
+          <div class="product-page" id="productPage"></div>
+        </section>
+
+        <!-- CART -->
+        <section class="view hidden" id="view-cart">
+          <div class="page-title">
+            <div>
+              <h1 id="cartTitle">السلة</h1>
+              <p id="cartSub"></p>
+            </div>
+            <button class="btn btn-sm btn-ghost" id="clearCartBtn"><i data-icon="trash" data-icon-class="ico-sm"></i><span id="clearCartText">تفريغ</span></button>
+          </div>
+          <div id="cartBody"></div>
+        </section>
+
+        <!-- ORDERS -->
+        <section class="view hidden" id="view-orders">
+          <div class="page-title">
+            <div>
+              <h1 id="ordersTitle">طلباتي</h1>
+              <p id="ordersSub">تتبع الطلبيات فالحين</p>
+            </div>
+            <button class="btn btn-sm btn-ghost" id="refreshOrders"><i data-icon="refresh" data-icon-class="ico-sm"></i></button>
+          </div>
+          <div style="padding:12px 20px 0">
+            <form class="surface" id="trackForm" style="padding:12px;display:grid;gap:8px">
+              <div class="row" style="font-size:12.5px;font-weight:600"><i data-icon="truck" data-icon-class="ico-sm"></i><span id="trackTitle">تتبع الطلبية</span></div>
+              <div class="row" style="gap:8px;flex-wrap:wrap">
+                <input class="input" id="trackNumber" placeholder="ORD-260113-1001" style="flex:1 1 160px;min-width:130px" autocomplete="off" />
+                <input class="input" id="trackPhone" placeholder="0612345678" inputmode="tel" style="flex:1 1 140px;min-width:120px" autocomplete="tel" />
+                <button class="btn btn-primary" type="submit" style="flex:0 0 auto" id="trackBtn">تتبع</button>
+              </div>
+            </form>
+          </div>
+          <div class="orders" id="ordersList"></div>
+        </section>
+
+        <!-- SHOP -->
+        <section class="view hidden" id="view-shop">
+          <div id="shopBody"></div>
+        </section>
+      </main>
+
+      <button class="float-cart" id="floatCart" aria-label="عرض السلة">
+        <span class="bubble"><i data-icon="cart"></i></span>
+        <span class="t"><b id="floatCount">0 منتجات</b><span id="floatHint">دوس باش تكمل الطلبية</span></span>
+        <span class="amt" id="floatTotal"></span>
+      </button>
+
+      <nav class="bottom-nav" aria-label="التنقل">
+        <button class="nav-item active" data-tab="home"><i data-icon="home" data-icon-class="ico"></i><span>الرئيسية</span></button>
+        <button class="nav-item" data-tab="offers"><i data-icon="tag"></i><span>العروض</span></button>
+        <button class="nav-item" data-tab="cart"><i data-icon="cart"></i><span>السلة</span><span class="nbadge hidden" id="navCartBadge">0</span></button>
+        <button class="nav-item" data-tab="orders"><i data-icon="orders"></i><span>طلباتي</span></button>
+        <button class="nav-item" data-tab="shop"><i data-icon="store"></i><span>المحل</span></button>
+      </nav>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <div class="fb-top">
+              <img src="/assets/logo.svg" alt="stock" />
+              <strong id="footerStore">stock</strong>
+            </div>
+            <p id="footerInfo">مواد غذائية ومنظفات بالجملة للحوانت والمقاهي.</p>
+          </div>
+          <div class="footer-cols">
+            <div class="footer-col">
+              <h4>المتجر</h4>
+              <button data-goto="home">الرئيسية</button>
+              <button data-goto="offers">العروض</button>
+              <button data-goto="shop">المحل</button>
+            </div>
+            <div class="footer-col">
+              <h4>المساعدة</h4>
+              <button data-goto="orders">طلباتي</button>
+              <a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+              <a id="footerPhone" href="#">اتصل بنا</a>
+            </div>
+            <div class="footer-col">
+              <h4>التواصل</h4>
+              <a id="footerEmail" href="#">—</a>
+              <span id="footerAddress" style="display:block;padding:4px 0;font-size:12.5px">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span id="footerYear"></span> <span id="footerStore2">stock</span>. جميع الحقوق محفوظة.</span>
+          <span>أثمان جملة · باكيات كاملة · توصيل سريع</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
