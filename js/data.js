@@ -17,7 +17,21 @@ const AUTH_KEY = 'stock.demo.admin.v1';
 export const DEMO_MODE = !(SB_URL && SB_KEY);
 
 let sb = null;
+let sbInit = null;
 const cache = { settings: null, categories: [], brands: [], products: [] };
+
+/* Create the Supabase client once, before any auth or data call. */
+async function ensureClient() {
+  if (DEMO_MODE) return null;
+  if (sb) return sb;
+  if (!sbInit) {
+    sbInit = import('https://esm.sh/@supabase/supabase-js@2.45.4').then(({ createClient }) => {
+      sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+      return sb;
+    });
+  }
+  return sbInit;
+}
 
 /* ── local helpers ──────────────────────────────────────────────────────── */
 function readJson(key, fallback) {
@@ -125,10 +139,7 @@ const priceWithDiscount = (p) => round2(Number(p.pack_price) * (1 - Number(p.dis
 
 /* ── init ───────────────────────────────────────────────────────────────── */
 export async function init() {
-  if (!DEMO_MODE && !sb) {
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.45.4');
-    sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
-  }
+  await ensureClient();
   return loadCatalogue();
 }
 
@@ -142,6 +153,7 @@ export async function loadCatalogue() {
     return cache;
   }
 
+  await ensureClient();
   const [cats, brands, products, settings] = await Promise.all([
     sb.from('categories').select('*').eq('is_active', true).order('sort_order'),
     sb.from('brands').select('*').order('name'),
@@ -518,6 +530,7 @@ export async function signIn(email, password) {
     writeJson(AUTH_KEY, { email: cfg.email, role: 'admin', at: new Date().toISOString() });
     return { email: cfg.email, role: 'admin' };
   }
+  await ensureClient();
   const { data: res, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
   const { data: profile } = await sb.from('profiles').select('role, full_name').eq('id', res.user.id).maybeSingle();
@@ -535,6 +548,7 @@ export async function signOut() {
 
 export async function session() {
   if (DEMO_MODE) return readJson(AUTH_KEY, null);
+  await ensureClient();
   const { data: res } = await sb.auth.getSession();
   if (!res.session) return null;
   const { data: profile } = await sb.from('profiles').select('role, full_name').eq('id', res.session.user.id).maybeSingle();
