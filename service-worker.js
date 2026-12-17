@@ -1,5 +1,5 @@
 /* stock service worker — cache static shell, network-first for data pages. */
-const VERSION = 'stock-v1.3.0';
+const VERSION = 'stock-v1.4.0';
 const SHELL = [
   '/',
   '/index.html',

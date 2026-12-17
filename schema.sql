@@ -244,7 +244,7 @@ for each row execute function public.handle_new_user();
 create or replace function public.protect_profile_role()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if new.role is distinct from old.role and not public.is_admin() then
+  if new.role is distinct from old.role and auth.uid() is not null and not public.is_admin() then
     new.role := old.role;
   end if;
   return new;
@@ -580,6 +580,15 @@ drop policy if exists settings_update on public.settings;
 create policy settings_update on public.settings for update
   using (public.is_admin()) with check (public.is_admin());
 
+-- Table grants for the Data API (RLS above still limits rows)
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.brands, public.products, public.settings to anon, authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.categories, public.brands, public.products to authenticated;
+grant select, update, delete on public.orders to authenticated;
+grant select, insert, update, delete on public.order_items, public.payments, public.invoices to authenticated;
+grant update on public.settings to authenticated;
+
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 11. Function grants
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -621,58 +630,236 @@ create policy "product images admin delete" on storage.objects for delete to aut
   using (bucket_id = 'products' and public.is_admin());
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 14. Seed: categories, brands, sample products
--- ─────────────────────────────────────────────────────────────────────────────
-insert into public.categories (slug, name_ar, name_fr, image_url, sort_order) values
-  ('softdrinks', 'مشروبات غازية', 'Boissons gazeuses', '/assets/categories/softdrinks.jpg', 1),
-  ('water', 'ماء', 'Eau', '/assets/categories/water.jpg', 2),
-  ('sugar-coffee-tea', 'سكر وقهوة وأتاي', 'Sucre, café et thé', '/assets/categories/sugar-coffee-tea.jpg', 3),
-  ('biscuits', 'بسكويت', 'Biscuits', '/assets/categories/biscuits.jpg', 4),
-  ('food', 'مواد غذائية', 'Épicerie', '/assets/categories/food.jpg', 5),
-  ('cleaning', 'مواد تنظيف المنزل', 'Produits ménagers', '/assets/categories/cleaning.jpg', 6),
-  ('oils', 'زيوت', 'Huiles', '/assets/categories/oils.jpg', 7),
-  ('dairy', 'حليب ومشتقاته', 'Produits laitiers', '/assets/categories/dairy.jpg', 8),
-  ('cans', 'معلبات', 'Conserves', '/assets/categories/cans.jpg', 9),
-  ('sweets', 'حلويات', 'Confiseries', '/assets/categories/sweets.jpg', 10)
-on conflict (slug) do nothing;
+-- 14. Seed: categories, brands, products and settings (matches js/demo.js)
+
+-- Seed the shop catalogue from the storefront data.
+
+insert into public.categories (slug, name_ar, name_fr, image_url, sort_order, is_active) values
+  ('softdrinks', 'مشروبات غازية', 'Boissons gazeuses', '/assets/categories/softdrinks.jpg', 1, true),
+  ('water', 'ماء', 'Eau', '/assets/categories/water.jpg', 2, true),
+  ('sugar-coffee-tea', 'سكر وقهوة وأتاي', 'Sucre, café et thé', '/assets/categories/sugar-coffee-tea.jpg', 3, true),
+  ('biscuits', 'بسكويت', 'Biscuits', '/assets/categories/biscuits.jpg', 4, true),
+  ('food', 'مواد غذائية', 'Épicerie', '/assets/categories/food.jpg', 5, true),
+  ('cleaning', 'مواد تنظيف المنزل', 'Produits ménagers', '/assets/categories/cleaning.jpg', 6, true),
+  ('oils', 'زيوت', 'Huiles', '/assets/categories/oils.jpg', 7, true),
+  ('dairy', 'حليب ومشتقاته', 'Produits laitiers', '/assets/categories/dairy.jpg', 8, true),
+  ('cans', 'معلبات', 'Conserves', '/assets/categories/cans.jpg', 9, true),
+  ('sweets', 'حلويات', 'Confiseries', '/assets/categories/sweets.jpg', 10, true)
+on conflict (slug) do update set
+  name_ar = excluded.name_ar, name_fr = excluded.name_fr, image_url = excluded.image_url,
+  sort_order = excluded.sort_order, is_active = excluded.is_active;
 
 insert into public.brands (name) values
-  ('Red Bull'), ('Coca-Cola'), ('Sidi Ali'), ('Aïcha'), ('Nestlé'), ('Centrale Danone'),
-  ('Lesieur'), ('Carrefour'), ('Tuc'), ('Tide'), ('Mondelez'), ('Oulmès'), ('Tamtad'), ('Zvijezda'),
-  ('La Vache qui rit'), ('M&M''s'), ('Président'), ('Danone'), ('Sultan')
+  ('Red Bull'),
+  ('Coca-Cola'),
+  ('Sidi Ali'),
+  ('Aïcha'),
+  ('Nestlé'),
+  ('Centrale Danone'),
+  ('Lesieur'),
+  ('Carrefour'),
+  ('Tuc'),
+  ('Tide'),
+  ('Mondelez'),
+  ('Oulmès'),
+  ('Tamtad'),
+  ('Zvijezda'),
+  ('La Vache qui rit'),
+  ('M&M''s'),
+  ('Président'),
+  ('Danone'),
+  ('Sultan')
 on conflict (name) do nothing;
 
-insert into public.products (sku, name_ar, name_fr, category_id, brand_id, image_url, barcode,
-  pack_qty, pack_price, purchase_price, stock_qty, min_stock, discount, is_new, is_bestseller, description_ar)
-select
-  v.sku, v.name_ar, v.name_fr,
-  (select id from public.categories where slug = v.cat),
-  (select id from public.brands where name = v.brand),
-  '/assets/categories/' || v.cat || '.jpg', v.barcode,
-  v.pack_qty, v.pack_price, v.purchase_price, v.stock, v.min_stock, v.discount, v.is_new, v.is_best, v.descr
-from (values
-  ('RB-250', 'ريد بول 25 cl', 'Red Bull 25 cl', 'softdrinks', 'Red Bull', '9002490100070', 24, 410.00, 330.00, 120, 12, 0, false, true, 'باكية كاملة 24 حبة من ريد بول، مشروب الطاقة الأكثر طلبا عند التجار.'),
-  ('CC-33', 'كوكا كولا 33 cl', 'Coca-Cola 33 cl', 'softdrinks', 'Coca-Cola', '5449000000996', 24, 168.00, 132.00, 240, 24, 5, false, true, 'باكية 24 قنينة كوكا كولا 33 cl، ثمن الجملة.'),
-  ('HAW-150', 'ماء سيدي علي 1.5 L', 'Sidi Ali 1.5 L', 'water', 'Sidi Ali', '6111242100017', 6, 33.00, 27.50, 400, 40, 0, false, true, 'باكية 6 قنينات ماء معدني سيدي علي 1.5 لتر.'),
-  ('AIN-050', 'ماء عين سايس 0.5 L', 'Aïn Saïss 0.5 L', 'water', 'Aïcha', '6111204000012', 12, 26.40, 21.00, 300, 30, 0, true, false, 'باكية 12 قنينة ماء عين سايس 0.5 لتر.'),
-  ('SUG-5', 'سكر السنابل 5 Kg', 'Sucre 5 kg', 'sugar-coffee-tea', 'Aïcha', '6111145000023', 1, 52.00, 48.00, 180, 20, 0, false, true, 'كيس سكر 5 كيلوغرام، مناسب للمقاهي والحوانت.'),
-  ('CAF-250', 'قهوة محمصة 250 g', 'Café moulu 250 g', 'sugar-coffee-tea', 'Aïcha', '6111145000177', 12, 252.00, 216.00, 90, 10, 3, false, false, 'باكية 12 علبة قهوة محمصة 250 غ.'),
-  ('TEA-100', 'أتاي أخضر 100 g', 'Thé vert 100 g', 'sugar-coffee-tea', 'Aïcha', '6111145000337', 24, 336.00, 276.00, 70, 8, 0, false, false, 'باكية 24 علبة أتاي أخضر 100 غ.'),
-  ('TUC-100', 'بسكويت توك 100 g', 'TUC 100 g', 'biscuits', 'Tuc', '7622210995028', 24, 168.00, 132.00, 150, 15, 0, false, true, 'باكية 24 علبة بسكويت مالح توك.'),
-  ('ORE-154', 'بسكويت أوريو', 'Oreo', 'biscuits', 'Nestlé', '7622210449283', 24, 216.00, 174.00, 110, 12, 8, false, false, 'باكية 24 علبة أوريو بالشوكولاتة.'),
-  ('RIC-1', 'أرز 1 Kg', 'Riz 1 kg', 'food', 'Carrefour', '3560070976478', 10, 130.00, 108.00, 130, 15, 0, false, false, 'باكية 10 أكياس أرز 1 كيلوغرام.'),
-  ('PAS-500', 'معكرونة 500 g', 'Pâtes 500 g', 'food', 'Carrefour', '3560070976485', 20, 96.00, 76.00, 200, 20, 0, true, false, 'باكية 20 علبة معكرونة 500 غ.'),
-  ('JAV-1', 'جافيل 1 L', 'Javel 1 L', 'cleaning', 'Ariel', '6111001000012', 12, 72.00, 57.00, 160, 16, 0, false, false, 'باكية 12 قنينة جافيل 1 لتر.'),
-  ('ARI-4', 'مسحوق غسيل أريال 4 Kg', 'Ariel 4 kg', 'cleaning', 'Ariel', '8001841012342', 4, 340.00, 296.00, 60, 6, 5, false, true, 'باكية 4 أكياس مسحوق غسيل أريال 4 كلغ.'),
-  ('OIL-5', 'زيت الطهي 5 L', 'Huile de table 5 L', 'oils', 'Lesieur', '3560070123450', 4, 372.00, 330.00, 80, 8, 0, false, true, 'باكية 4 قنينات زيت الطهي 5 لتر.'),
-  ('OIL-1', 'زيت الزيتون 1 L', 'Huile d''olive 1 L', 'oils', 'Lesieur', '3560070123467', 6, 450.00, 396.00, 45, 5, 0, true, false, 'باكية 6 قنينات زيت زيتون 1 لتر.'),
-  ('MIL-1', 'حليب سنطرال 1 L', 'Lait Centrale 1 L', 'dairy', 'Centrale Danone', '6111036000014', 12, 90.00, 78.00, 140, 14, 0, false, true, 'باكية 12 علبة حليب 1 لتر.'),
-  ('YOG-4', 'ياغورت طبيعي ×4', 'Yaourt nature ×4', 'dairy', 'Centrale Danone', '6111036000199', 6, 84.00, 69.00, 90, 10, 0, false, false, 'باكية 6 علب ياغورت طبيعي.'),
-  ('TOM-400', 'معلبات طماطم 400 g', 'Tomate concentrée 400 g', 'cans', 'Carrefour', '3560070555123', 12, 144.00, 117.00, 120, 12, 0, false, false, 'باكية 12 علبة مركز طماطم 400 غ.'),
-  ('TUN-185', 'تونة 185 g', 'Thon 185 g', 'cans', 'Carrefour', '3560070555130', 24, 288.00, 240.00, 100, 10, 2, false, true, 'باكية 24 علبة تونة 185 غ.'),
-  ('CHO-100', 'شوكولاتة 100 g', 'Chocolat 100 g', 'sweets', 'Nestlé', '7613035156815', 24, 336.00, 276.00, 95, 10, 10, true, false, 'باكية 24 لوح شوكولاتة 100 غ.')
-) as v(sku, name_ar, name_fr, cat, brand, barcode, pack_qty, pack_price, purchase_price, stock, min_stock, discount, is_new, is_best, descr)
-on conflict (sku) do nothing;
+insert into public.products (sku, name_ar, name_fr, description_ar, description_fr, category_id, brand_id, image_url, barcode,
+  pack_qty, pack_price, retail_unit_price, purchase_price, stock_qty, min_stock, discount, is_active, is_new, is_bestseller, created_at)
+values
+  ('RB-250', 'ريد بول 25 cl', 'Red Bull 25 cl', 'باكية كاملة 24 حبة من ريد بول، مشروب الطاقة الأكثر طلبا عند التجار. مناسب للمقاهي والمحلات.', 'Red Bull 25 cl — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Red Bull'), '/assets/products/red-bull.jpg', '9002490100070',
+   24, 410, 19, 336.2, 120, 10, 0,
+   true, false, true, now() - interval '1 days'),
+  ('CC-33', 'كوكا كولا 33 cl', 'Coca-Cola 33 cl', 'كوكا كولا 33 cl — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Coca-Cola 33 cl — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Coca-Cola'), '/assets/products/coca-cola.jpg', '6111000000074',
+   24, 168, 8, 137.76, 240, 10, 5,
+   true, false, true, now() - interval '2 days'),
+  ('FA-33', 'فانطا 33 cl', 'Fanta 33 cl', 'فانطا 33 cl — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Fanta 33 cl — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Coca-Cola'), '/assets/products/fanta.jpg', '6111000000111',
+   24, 156, 7.5, 127.92, 180, 10, 0,
+   true, false, false, now() - interval '3 days'),
+  ('SP-33', 'سبرايت 33 cl', 'Sprite 33 cl', 'سبرايت 33 cl — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Sprite 33 cl — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Coca-Cola'), '/assets/products/sprite.jpg', '6111000000148',
+   24, 156, 7.5, 127.92, 90, 10, 0,
+   true, false, false, now() - interval '4 days'),
+  ('OUL-100', 'ماء أولماس غازي 1 L', 'Oulmès gazeuse 1 L', 'ماء أولماس غازي 1 L — ثمن الجملة، 6 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Oulmès gazeuse 1 L — prix de gros, 6 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Oulmès'), '/assets/products/oulmes.jpg', '6111000000185',
+   6, 42, 8, 34.44, 60, 6, 0,
+   true, false, false, now() - interval '5 days'),
+  ('HAW-150', 'ماء سيدي علي 1.5 L', 'Sidi Ali 1.5 L', 'ماء سيدي علي 1.5 L — ثمن الجملة، 6 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Sidi Ali 1.5 L — prix de gros, 6 pièces par pack.',
+   (select id from public.categories where slug = 'water'), (select id from public.brands where name = 'Sidi Ali'), '/assets/products/sidi-ali.jpg', '6111242100017',
+   6, 33, 6, 27.06, 400, 10, 0,
+   true, false, true, now() - interval '6 days'),
+  ('AIN-050', 'ماء عين سايس 0.5 L', 'Aïn Saïss 0.5 L', 'ماء عين سايس 0.5 L — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Aïn Saïss 0.5 L — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'water'), (select id from public.brands where name = 'Aïcha'), '/assets/products/ain-saiss.jpg', '6111000000259',
+   12, 26.4, 2.5, 21.65, 300, 10, 0,
+   true, true, false, now() - interval '7 days'),
+  ('HAW-050', 'ماء سيدي علي 0.5 L', 'Sidi Ali 0.5 L', 'ماء سيدي علي 0.5 L — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Sidi Ali 0.5 L — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'water'), (select id from public.brands where name = 'Sidi Ali'), '/assets/products/sidi-ali-05.jpg', '6111000000296',
+   12, 29.4, 2.8, 24.11, 250, 10, 0,
+   true, false, false, now() - interval '8 days'),
+  ('SUG-5', 'سكر 5 Kg', 'Sucre 5 kg', 'سكر 5 Kg — ثمن الجملة، 1 كيس في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Sucre 5 kg — prix de gros, 1 pièces par pack.',
+   (select id from public.categories where slug = 'sugar-coffee-tea'), (select id from public.brands where name = 'Aïcha'), '/assets/products/cosumar-sugar.jpg', '6111000000333',
+   1, 52, 56, 42.64, 180, 20, 0,
+   true, false, true, now() - interval '9 days'),
+  ('SUG-2', 'سكر 2 Kg', 'Sucre 2 kg', 'سكر 2 Kg — ثمن الجملة، 1 كيس في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Sucre 2 kg — prix de gros, 1 pièces par pack.',
+   (select id from public.categories where slug = 'sugar-coffee-tea'), (select id from public.brands where name = 'Aïcha'), '/assets/products/cosumar-sugar.jpg', '6111000000370',
+   1, 24, 26, 19.68, 90, 10, 0,
+   true, false, false, now() - interval '10 days'),
+  ('CAF-250', 'قهوة محمصة 250 g', 'Café moulu 250 g', 'قهوة محمصة 250 g — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Café moulu 250 g — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'sugar-coffee-tea'), (select id from public.brands where name = 'Aïcha'), '/assets/products/aicha-coffee.jpg', '6111000000407',
+   12, 252, 23, 206.64, 90, 10, 3,
+   true, false, false, now() - interval '11 days'),
+  ('TEA-100', 'أتاي أخضر سلطان 100 g', 'Thé vert Sultan 100 g', 'أتاي أخضر سلطان 100 g — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Thé vert Sultan 100 g — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'sugar-coffee-tea'), (select id from public.brands where name = 'Sultan'), '/assets/products/sultan-green-tea.jpg', '6111000000444',
+   24, 336, 15, 275.52, 8, 10, 0,
+   true, false, false, now() - interval '12 days'),
+  ('TUC-100', 'بسكويت توك 100 g', 'TUC 100 g', 'بسكويت توك 100 g — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'TUC 100 g — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'biscuits'), (select id from public.brands where name = 'Tuc'), '/assets/products/tuc-original.jpg', '6111000000481',
+   24, 168, 8, 137.76, 150, 10, 0,
+   true, false, true, now() - interval '13 days'),
+  ('ORE-154', 'بسكويت أوريو', 'Oreo', 'بسكويت أوريو — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Oreo — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'biscuits'), (select id from public.brands where name = 'Nestlé'), '/assets/products/oreo.jpg', '6111000000518',
+   24, 216, 10, 177.12, 110, 10, 8,
+   true, false, false, now() - interval '14 days'),
+  ('BN-80', 'بسكويت بيمو 80 g', 'Bimo 80 g', 'بسكويت بيمو 80 g — ثمن الجملة، 36 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Bimo 80 g — prix de gros, 36 pièces par pack.',
+   (select id from public.categories where slug = 'biscuits'), (select id from public.brands where name = 'Mondelez'), '/assets/products/butter-biscuits.jpg', '6111000000555',
+   36, 129.6, 4.5, 106.27, 200, 10, 0,
+   true, false, false, now() - interval '15 days'),
+  ('RIC-1', 'أرز 1 Kg', 'Riz 1 kg', 'أرز 1 Kg — ثمن الجملة، 10 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Riz 1 kg — prix de gros, 10 pièces par pack.',
+   (select id from public.categories where slug = 'food'), (select id from public.brands where name = 'Carrefour'), '/assets/products/basmati-rice.jpg', '6111000000592',
+   10, 130, 14, 106.6, 130, 10, 0,
+   true, false, false, now() - interval '16 days'),
+  ('PAS-500', 'معكرونة 500 g', 'Pâtes 500 g', 'معكرونة 500 g — ثمن الجملة، 20 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Pâtes 500 g — prix de gros, 20 pièces par pack.',
+   (select id from public.categories where slug = 'food'), (select id from public.brands where name = 'Carrefour'), '/assets/products/barilla-spaghetti.jpg', '6111000000629',
+   20, 96, 5.5, 78.72, 200, 10, 0,
+   true, true, false, now() - interval '17 days'),
+  ('LEN-500', 'عدس 500 g', 'Lentilles 500 g', 'عدس 500 g — ثمن الجملة، 20 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Lentilles 500 g — prix de gros, 20 pièces par pack.',
+   (select id from public.categories where slug = 'food'), (select id from public.brands where name = 'Carrefour'), '/assets/products/lentilles-vertes.jpg', '6111000000666',
+   20, 118, 6.5, 96.76, 75, 10, 0,
+   true, false, false, now() - interval '18 days'),
+  ('TOMAT-400', 'مركز طماطم عائشة 400 g', 'Concentré de tomate Aïcha 400 g', 'مركز طماطم عائشة 400 g — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Concentré de tomate Aïcha 400 g — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'food'), (select id from public.brands where name = 'Aïcha'), '/assets/products/aicha-tomato-paste.jpg', '6111000000703',
+   12, 144, 13, 118.08, 120, 10, 0,
+   true, false, false, now() - interval '19 days'),
+  ('JAV-1', 'جافيل 1 L', 'Javel 1 L', 'جافيل 1 L — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Javel 1 L — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'cleaning'), (select id from public.brands where name = 'Tide'), '/assets/products/bleach.jpg', '6111000000740',
+   12, 72, 7, 59.04, 160, 10, 0,
+   true, false, false, now() - interval '20 days'),
+  ('TID-6', 'مسحوق غسيل تايد 6 Kg', 'Tide 6 kg', 'كيس مسحوق غسيل تايد 6 كلغ، تنظيف قوي للثياب البيضاء والملونة. مناسب للحوانت.', 'Tide 6 kg — prix de gros, 1 pièces par pack.',
+   (select id from public.categories where slug = 'cleaning'), (select id from public.brands where name = 'Tide'), '/assets/products/tide.jpg', '6111000000777',
+   1, 112, 135, 91.84, 120, 10, 5,
+   true, false, true, now() - interval '21 days'),
+  ('SAV-100', 'صابون سائل 500 ml', 'Savon liquide 500 ml', 'صابون سائل 500 ml — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Savon liquide 500 ml — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'cleaning'), (select id from public.brands where name = 'Tide'), '/assets/products/liquid-soap.jpg', '6111000000814',
+   12, 132, 13, 108.24, 100, 10, 0,
+   true, true, false, now() - interval '22 days'),
+  ('EPG-4', 'إسفنج 4 قطع', 'Éponges ×4', 'إسفنج 4 قطع — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Éponges ×4 — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'cleaning'), (select id from public.brands where name = 'Tide'), '/assets/products/sponges.jpg', '6111000000851',
+   12, 60, 6, 49.2, 140, 10, 0,
+   true, false, false, now() - interval '23 days'),
+  ('OIL-5', 'زيت المائدة ليزيور 5 L', 'Huile de table Lesieur 5 L', 'زيت المائدة ليزيور 5 L — ثمن الجملة، 4 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Huile de table Lesieur 5 L — prix de gros, 4 pièces par pack.',
+   (select id from public.categories where slug = 'oils'), (select id from public.brands where name = 'Lesieur'), '/assets/products/lesieur-oil.jpg', '6111000000888',
+   4, 372, 100, 305.04, 80, 10, 0,
+   true, false, true, now() - interval '24 days'),
+  ('OIL-1', 'زيت المائدة ليزيور 1 L', 'Huile de table Lesieur 1 L', 'زيت المائدة ليزيور 1 L — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Huile de table Lesieur 1 L — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'oils'), (select id from public.brands where name = 'Lesieur'), '/assets/products/lesieur-oil.jpg', '6111000000925',
+   12, 228, 20.5, 186.96, 110, 10, 0,
+   true, false, false, now() - interval '25 days'),
+  ('OLV-1', 'زيت الزيتون 1 L', 'Huile d’olive 1 L', 'زيت الزيتون 1 L — ثمن الجملة، 6 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Huile d’olive 1 L — prix de gros, 6 pièces par pack.',
+   (select id from public.categories where slug = 'oils'), (select id from public.brands where name = 'Lesieur'), '/assets/products/lesieur-olive-oil.jpg', '6111000000962',
+   6, 450, 82, 369, 45, 10, 0,
+   true, true, false, now() - interval '26 days'),
+  ('MIL-1', 'حليب سنطرال 1 L', 'Lait Centrale 1 L', 'حليب سنطرال 1 L — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Lait Centrale 1 L — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'dairy'), (select id from public.brands where name = 'Centrale Danone'), '/assets/products/centrale-milk.jpg', '6111000000999',
+   12, 90, 8.5, 73.8, 140, 10, 0,
+   true, false, true, now() - interval '27 days'),
+  ('YOG-4', 'ياغورت دانون طبيعي ×4', 'Yaourt Danone nature ×4', 'ياغورت دانون طبيعي ×4 — ثمن الجملة، 6 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Yaourt Danone nature ×4 — prix de gros, 6 pièces par pack.',
+   (select id from public.categories where slug = 'dairy'), (select id from public.brands where name = 'Danone'), '/assets/products/danone-yaourt.jpg', '6111000001036',
+   6, 84, 15, 68.88, 90, 10, 0,
+   true, false, false, now() - interval '28 days'),
+  ('LVR-12', 'جبن مثلثات لافاش كيري 12 قطعة', 'La Vache qui rit 12 portions', 'جبن مثلثات لافاش كيري 12 قطعة — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'La Vache qui rit 12 portions — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'dairy'), (select id from public.brands where name = 'La Vache qui rit'), '/assets/products/vache-qui-rit.jpg', '6111000001073',
+   12, 138, 13, 113.16, 70, 10, 4,
+   true, false, false, now() - interval '29 days'),
+  ('BTR-250', 'زبدة بريزيدون 250 g', 'Beurre Président 250 g', 'زبدة بريزيدون 250 g — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Beurre Président 250 g — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'dairy'), (select id from public.brands where name = 'Président'), '/assets/products/president-butter.jpg', '6111000001110',
+   12, 216, 20, 177.12, 55, 10, 0,
+   true, false, false, now() - interval '30 days'),
+  ('TOM-400', 'معلبات طماطم 400 g', 'Tomate en conserve 400 g', 'معلبات طماطم 400 g — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Tomate en conserve 400 g — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'cans'), (select id from public.brands where name = 'Carrefour'), '/assets/products/tomates-concassees.jpg', '6111000001147',
+   12, 144, 13.5, 118.08, 120, 10, 0,
+   true, false, false, now() - interval '31 days'),
+  ('TUN-185', 'تونة بالطماطم 185 g', 'Thon à la tomate 185 g', 'باكية 24 علبة تونة بالطماطم 185 غ، مكون أساسي فالحوانت والمقاهي.', 'Thon à la tomate 185 g — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'cans'), (select id from public.brands where name = 'Zvijezda'), '/assets/products/tuna.jpg', '6111000001184',
+   24, 288, 14, 236.16, 100, 10, 2,
+   true, false, true, now() - interval '32 days'),
+  ('SARD-125', 'سردين 125 g', 'Sardines 125 g', 'سردين 125 g — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Sardines 125 g — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'cans'), (select id from public.brands where name = 'Carrefour'), '/assets/products/sardines.jpg', '6111000001221',
+   24, 216, 10, 177.12, 85, 10, 0,
+   true, false, false, now() - interval '33 days'),
+  ('TAM-800', 'حمص مطبوخ 800 g', 'Pois chiches cuits 800 g', 'باكية 6 علب حمص مطبوخ 800 غ، جاهز للاستعمال.', 'Pois chiches cuits 800 g — prix de gros, 6 pièces par pack.',
+   (select id from public.categories where slug = 'cans'), (select id from public.brands where name = 'Tamtad'), '/assets/products/tamtad-chickpeas.jpg', '6111000001258',
+   6, 78, 16, 63.96, 65, 10, 0,
+   true, false, false, now() - interval '34 days'),
+  ('CHO-100', 'شوكولاتة 100 g', 'Chocolat 100 g', 'شوكولاتة 100 g — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Chocolat 100 g — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'sweets'), (select id from public.brands where name = 'Nestlé'), '/assets/products/nestle-chocolat.jpg', '6111000001295',
+   24, 336, 15, 275.52, 95, 10, 10,
+   true, true, false, now() - interval '35 days'),
+  ('MMS-330', 'حلويات M&M''s بالفول السوداني 330 g', 'Bonbons M&M''s cacahuète 330 g', 'حلويات M&M''s بالفول السوداني 330 g — ثمن الجملة، 12 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Bonbons M&M''s cacahuète 330 g — prix de gros, 12 pièces par pack.',
+   (select id from public.categories where slug = 'sweets'), (select id from public.brands where name = 'M&M''s'), '/assets/products/mms-peanut.jpg', '6111000001332',
+   12, 180, 17, 147.6, 6, 8, 0,
+   true, false, false, now() - interval '36 days'),
+  ('CHW-30', 'علكة 30 قطعة', 'Chewing-gum ×30', 'علكة 30 قطعة — ثمن الجملة، 20 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Chewing-gum ×30 — prix de gros, 20 pièces par pack.',
+   (select id from public.categories where slug = 'sweets'), (select id from public.brands where name = 'Mondelez'), '/assets/products/mentos-gum.jpg', '6111000001369',
+   20, 100, 6, 82, 130, 10, 0,
+   true, false, false, now() - interval '37 days'),
+  ('WAF-60', 'ويفر شوكولاتة', 'Gaufrettes chocolat', 'ويفر شوكولاتة — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Gaufrettes chocolat — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'sweets'), (select id from public.brands where name = 'Mondelez'), '/assets/products/milka-wafers.jpg', '6111000001406',
+   24, 132, 6.5, 108.24, 110, 10, 0,
+   true, false, false, now() - interval '38 days'),
+  ('NRG-250', 'مشروب طاقة 250 ml', 'Boisson énergisante 250 ml', 'مشروب طاقة 250 ml — ثمن الجملة، 24 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Boisson énergisante 250 ml — prix de gros, 24 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Red Bull'), '/assets/products/energy-can.jpg', '6111000001443',
+   24, 264, 12, 216.48, 70, 10, 0,
+   false, false, false, now() - interval '39 days'),
+  ('ICE-2', 'شاي مثلج 2 L', 'Thé glacé 2 L', 'شاي مثلج 2 L — ثمن الجملة، 6 حبات في الباكية. جودة مضمونة وتوصيل سريع داخل المدينة.', 'Thé glacé 2 L — prix de gros, 6 pièces par pack.',
+   (select id from public.categories where slug = 'softdrinks'), (select id from public.brands where name = 'Coca-Cola'), '/assets/products/green-tea.jpg', '6111000001480',
+   6, 78, 15, 63.96, 0, 10, 0,
+   true, false, false, now() - interval '40 days')
+on conflict (sku) do update set
+  name_ar = excluded.name_ar, name_fr = excluded.name_fr,
+  description_ar = excluded.description_ar, description_fr = excluded.description_fr,
+  category_id = excluded.category_id, brand_id = excluded.brand_id,
+  image_url = excluded.image_url, barcode = excluded.barcode,
+  pack_qty = excluded.pack_qty, pack_price = excluded.pack_price,
+  retail_unit_price = excluded.retail_unit_price, purchase_price = excluded.purchase_price,
+  stock_qty = excluded.stock_qty, min_stock = excluded.min_stock, discount = excluded.discount,
+  is_active = excluded.is_active, is_new = excluded.is_new, is_bestseller = excluded.is_bestseller;
+
+update public.settings set
+  store_name = 'stock',
+  logo_url = '/assets/logo.svg',
+  phone = '0522 33 44 55',
+  whatsapp = '212610591514',
+  email = 'contact@stock.ma',
+  address = 'زنقة 12، حي الصناعي، الدار البيضاء',
+  min_order = 300,
+  delivery_fee = 25,
+  free_delivery_from = 1500,
+  promo_percent = 1,
+  currency = 'د.م.',
+  banners = '[{"url":"/assets/banners/banner-1.svg","link":""},{"url":"/assets/banners/banner-2.svg","link":""},{"url":"/assets/banners/banner-3.svg","link":""}]'::jsonb,
+  banner_messages = '["روميز 1% على كل طلبية","توصيل مجاني فوق 1500 د.م.","منتجات جديدة كل أسبوع"]'::jsonb,
+  business_info = 'توزيع مواد غذائية بالجملة — الدار البيضاء. أوقات العمل: الاثنين إلى السبت، 8:00 – 19:00.'
+where id = true;
 
 -- After the seed, promote yourself to admin once:
 --   update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');

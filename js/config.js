@@ -1,19 +1,18 @@
 /* ============================================================================
    stock — configuration
-   Fill in the two values from Supabase → Project Settings → API.
+   Supabase project: stock-wholesale (eu-west-3).
    Use ONLY the anon (public) key. Never put the service_role key here.
-   While both values are empty the app runs in demo mode with local data.
    ========================================================================== */
 
 window.STOCK_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://hxzjzeupwetcagcjuqbc.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4emp6ZXVwd2V0Y2FnY2p1cWJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzAzNTcsImV4cCI6MjExMzAwNjM1N30.ZsI4ESylThsRZJPZeIt4MLGSVvvoPrFTOeFK9J_VY0k',
 
   /* Optional display defaults used before settings load */
   STORE_NAME: 'stock',
   CURRENCY: 'د.م.',
 
-  /* Demo admin password (demo mode only, never used with Supabase) */
+  /* Demo admin login (demo mode only, never used with Supabase) */
   DEMO_ADMIN_EMAIL: 'admin@stock.ma',
   DEMO_ADMIN_PASSWORD: 'admin123',
 };
