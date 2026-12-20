@@ -1,22 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="عرض خاص">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".55" stop-color="#65a30d"/><stop offset="1" stop-color="#0b1410"/></linearGradient>
-    <radialGradient id="glow" cx="72%" cy="30%" r="55%"><stop offset="0" stop-color="#FDE68A" stop-opacity=".5"/><stop offset="1" stop-color="#FDE68A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#052e16"/><stop offset=".55" stop-color="#065f46"/><stop offset="1" stop-color="#020d08"/></linearGradient>
+    <radialGradient id="glow" cx="82%" cy="50%" r="60%"><stop offset="0" stop-color="#FBBF24" stop-opacity=".32"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+    <radialGradient id="shine" cx="20%" cy="0%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" opacity=".05"/></pattern>
   </defs>
   <rect width="900" height="420" rx="28" fill="url(#bg)"/>
   <rect width="900" height="420" rx="28" fill="url(#glow)"/>
-  <circle cx="742" cy="210" r="132" fill="#fff" opacity=".06"/>
-  <circle cx="742" cy="210" r="96" fill="#fff" opacity=".07"/>
+  <rect width="900" height="420" rx="28" fill="url(#shine)"/>
+  <rect width="900" height="420" rx="28" fill="url(#dots)"/>
+  <circle cx="745" cy="210" r="142" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.5"/>
+  <circle cx="745" cy="210" r="116" fill="#ffffff" fill-opacity=".05" stroke="url(#gold)" stroke-opacity=".45" stroke-width="1.5"/>
   <g font-family="Cairo, Tahoma, sans-serif" text-anchor="end">
-    <text x="596" y="150" fill="#ecfccb" font-size="30">عرض الأسبوع</text>
-    <text x="596" y="228" fill="#fff" font-size="62" font-weight="700">روميز 1%</text>
-    <text x="596" y="288" fill="#d9f99d" font-size="34">على كل طلبية</text>
-    <text x="596" y="340" fill="#d9f99d" font-size="25">توصيل مجاني فوق 1500 د.م.</text>
+    <text x="600" y="140" fill="#FCD34D" font-size="28">عرض الأسبوع</text>
+    <text x="600" y="224" fill="#ffffff" font-size="64" font-weight="700">روميز <tspan fill="url(#gold)" font-weight="800">1%</tspan></text>
+    <text x="600" y="284" fill="#D1FAE5" font-size="32">على كل طلبية</text>
+    <text x="600" y="340" fill="#A7F3D0" font-size="24">توصيل مجاني فوق 1500 د.م.</text>
   </g>
-  <g transform="translate(650 120) rotate(-10)">
-    <rect x="0" y="30" width="120" height="190" rx="26" fill="#eab308"/>
-    <rect x="0" y="30" width="120" height="34" rx="20" fill="#FBBF24"/>
-    <path d="M26 100h68M26 130h48" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".85"/>
-    <rect x="26" y="160" width="68" height="34" rx="8" fill="#4d7c0f" opacity=".55"/>
+  <g transform="translate(745 210)">
+    <text text-anchor="middle" y="34" font-family="Cairo, Tahoma, sans-serif" font-size="96" font-weight="800" fill="url(#gold)">%</text>
+    <path d="M-96 -70l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#FDE68A" opacity=".9"/>
+    <path d="M104 58l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FDE68A" opacity=".7"/>
   </g>
 </svg>
