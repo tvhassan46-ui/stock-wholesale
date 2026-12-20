@@ -1,20 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="منتجات جديدة">
   <defs>
-    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2c1d"/><stop offset=".55" stop-color="#166534"/><stop offset="1" stop-color="#0b1410"/></linearGradient>
-    <radialGradient id="glow3" cx="74%" cy="32%" r="55%"><stop offset="0" stop-color="#d9f99d" stop-opacity=".45"/><stop offset="1" stop-color="#d9f99d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#052e16"/><stop offset=".55" stop-color="#15803d"/><stop offset="1" stop-color="#020d08"/></linearGradient>
+    <radialGradient id="glow3" cx="82%" cy="45%" r="60%"><stop offset="0" stop-color="#bef264" stop-opacity=".3"/><stop offset="1" stop-color="#bef264" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+    <radialGradient id="shine3" cx="20%" cy="0%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <pattern id="dots3" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" opacity=".05"/></pattern>
   </defs>
   <rect width="900" height="420" rx="28" fill="url(#bg3)"/>
   <rect width="900" height="420" rx="28" fill="url(#glow3)"/>
+  <rect width="900" height="420" rx="28" fill="url(#shine3)"/>
+  <rect width="900" height="420" rx="28" fill="url(#dots3)"/>
+  <circle cx="745" cy="210" r="142" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.5"/>
+  <circle cx="745" cy="210" r="116" fill="#ffffff" fill-opacity=".05" stroke="url(#gold3)" stroke-opacity=".45" stroke-width="1.5"/>
   <g font-family="Cairo, Tahoma, sans-serif" text-anchor="end">
-    <text x="596" y="164" fill="#ecfccb" font-size="30">وصلو جديد</text>
-    <text x="596" y="240" fill="#fff" font-size="46" font-weight="700">منتجات جديدة كل أسبوع</text>
-    <text x="596" y="300" fill="#d9f99d" font-size="26">جودة مضمونة وأثمان مناسبة</text>
+    <text x="600" y="160" fill="#FCD34D" font-size="28">وصلو جديد</text>
+    <text x="600" y="238" fill="#ffffff" font-size="46" font-weight="700">منتجات جديدة كل أسبوع</text>
+    <text x="600" y="298" fill="#A7F3D0" font-size="26">جودة مضمونة وأثمان مناسبة</text>
   </g>
-  <g transform="translate(660 140)">
-    <rect x="24" y="40" width="104" height="150" rx="16" fill="#4d7c0f"/>
-    <rect x="24" y="40" width="104" height="26" rx="12" fill="#bef264"/>
-    <rect x="46" y="86" width="60" height="64" rx="10" fill="#f7fee7" opacity=".9"/>
-    <rect x="0" y="0" width="80" height="60" rx="12" fill="#FACC15" transform="rotate(-12 40 30)"/>
-    <path d="M22 30h44" stroke="#fff" stroke-width="7" stroke-linecap="round" transform="rotate(-12 40 30)"/>
+  <g transform="translate(745 205) scale(2.4)" fill="none" stroke="url(#gold3)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2 3 7v10l9 5 9-5V7z" fill="#FBBF24" fill-opacity=".08"/>
+    <path d="M3 7l9 5 9-5M12 12v10"/>
+    <path d="M7.5 4.5l9 5"/>
   </g>
+  <path d="M636 106l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#FDE68A" opacity=".9"/>
+  <path d="M852 296l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FDE68A" opacity=".7"/>
 </svg>
